@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Evo Instrument — Piano, Gitar, Bass &amp; Drum</title>
+  <meta name="description" content="Evo Instrument: aplikasi studio musik PWA cepat &amp; ringan bertema hitam oranye. Piano, Strings, Synth, Brass, Organ, Gitar (slide &amp; bend), Bass, Drum Akustik, dan Drum Pad Elektrik." />
+  <meta name="theme-color" content="#15110e" />
+
+  <!-- iOS / iPadOS Add to Home Screen (Native Feel) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Evo Instrument" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+
+  <!-- Android / PWA Manifest -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Portrait Block Overlay (Phones automatically use Landscape) -->
+  <div class="rotate-overlay" id="rotate-overlay" role="dialog" aria-live="polite">
+    <div class="rotate-card">
+      <div class="rotate-phone-icon" aria-hidden="true">📱</div>
+      <h2>Putar HP ke Mode Landscape</h2>
+      <p>Evo Instrument dirancang khusus dalam tampilan mendatar (landscape) agar tuts piano, fretboard gitar/bass, dan drum terasa lega seperti aplikasi native.</p>
+      <button class="chip-btn primary-btn" id="btn-force-landscape" type="button">Coba Kunci Landscape</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="studio-header">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">♪</span>
+        <span class="brand-name">Evo <span class="accent">Instrument</span></span>
+      </div>
+
+      <!-- Master Volume & Reverb -->
+      <div class="master-controls">
+        <label class="slider-ctrl" title="Volume Utama">
+          <span class="ctrl-icon" aria-hidden="true">🔊</span>
+          <input type="range" id="master-volume" min="0" max="120" value="90" />
+          <span class="ctrl-val" id="vol-value">90%</span>
+        </label>
+
+        <label class="slider-ctrl reverb-ctrl" title="Reverb Studio">
+          <span class="ctrl-label">Rev</span>
+          <input type="range" id="master-reverb" min="0" max="80" value="28" />
+        </label>
+
+        <button class="icon-btn" id="btn-role" type="button" title="Ubah Profil Instrumen Utama" aria-label="Ubah profil instrumen">
+          👤
+        </button>
+        <button class="icon-btn" id="btn-install" type="button" title="Install ke Home Screen" aria-label="Install aplikasi">
+          ⬇
+        </button>
+        <button class="icon-btn" id="btn-fullscreen" type="button" title="Layar Penuh" aria-label="Layar penuh">
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <!-- Instrument Views -->
+    <main class="studio-main">
+      <section class="view-panel active" id="view-piano" aria-label="Keyboard dan Piano"></section>
+      <section class="view-panel" id="view-guitar" aria-label="Gitar Fretboard"></section>
+      <section class="view-panel" id="view-bass" aria-label="Bass Fretboard"></section>
+      <section class="view-panel" id="view-drum" aria-label="Drum Akustik"></section>
+      <section class="view-panel" id="view-pad" aria-label="Drum Elektrik Pad"></section>
+    </main>
+
+    <!-- Bottom Native-Style Tab Bar -->
+    <nav class="tab-bar" role="tablist" aria-label="Pilih Instrumen">
+      <button class="tab-btn active" data-tab="piano" role="tab" aria-selected="true" type="button">
+        <span class="tab-icon" aria-hidden="true">🎹</span>
+        <span class="tab-label">Piano</span>
+      </button>
+      <button class="tab-btn" data-tab="guitar" role="tab" aria-selected="false" type="button">
+        <span class="tab-icon" aria-hidden="true">🎸</span>
+        <span class="tab-label">Gitar</span>
+      </button>
+      <button class="tab-btn" data-tab="bass" role="tab" aria-selected="false" type="button">
+        <span class="tab-icon" aria-hidden="true">🎵</span>
+        <span class="tab-label">Bass</span>
+      </button>
+      <button class="tab-btn" data-tab="drum" role="tab" aria-selected="false" type="button">
+        <span class="tab-icon" aria-hidden="true">🥁</span>
+        <span class="tab-label">Drum</span>
+      </button>
+      <button class="tab-btn" data-tab="pad" role="tab" aria-selected="false" type="button">
+        <span class="tab-icon" aria-hidden="true">🎛️</span>
+        <span class="tab-label">Pad</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- First-Time Musician Role Onboarding Modal -->
+  <div class="modal-backdrop" id="role-modal" hidden>
+    <div class="modal-card role-card" role="dialog" aria-modal="true" aria-labelledby="role-title">
+      <div class="role-header">
+        <span class="brand-badge" aria-hidden="true">♪</span>
+        <div>
+          <h2 id="role-title">Selamat Datang di Evo <span class="accent">Instrument</span></h2>
+          <p class="modal-desc">Pilih peranmu — aplikasi akan langsung membuka instrumen favoritmu setiap kali dibuka.</p>
+        </div>
+      </div>
+
+      <div class="role-grid">
+        <button class="role-option" data-role="keyboardist" data-target-tab="piano" type="button">
+          <span class="role-emoji" aria-hidden="true">🎹</span>
+          <strong>Keyboardist</strong>
+          <span>Langsung buka tuts Piano &amp; Synth</span>
+        </button>
+        <button class="role-option" data-role="gitaris" data-target-tab="guitar" type="button">
+          <span class="role-emoji" aria-hidden="true">🎸</span>
+          <strong>Gitaris</strong>
+          <span>Langsung buka Fretboard Gitar</span>
+        </button>
+        <button class="role-option" data-role="bassist" data-target-tab="bass" type="button">
+          <span class="role-emoji" aria-hidden="true">🎵</span>
+          <strong>Bassist</strong>
+          <span>Langsung buka Fretboard Bass</span>
+        </button>
+        <button class="role-option" data-role="drummer" data-target-tab="drum" type="button">
+          <span class="role-emoji" aria-hidden="true">🥁</span>
+          <strong>Drummer</strong>
+          <span>Langsung buka Drum Akustik</span>
+        </button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="chip-btn" id="role-close" type="button" hidden>Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install Guide Modal (iPhone / iPad / Android) -->
+  <div class="modal-backdrop" id="install-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="install-title">
+      <h2 id="install-title">Pasang Evo Instrument ke Layar Utama</h2>
+      <p class="modal-desc">Buka seperti aplikasi native, layar penuh otomatis landscape, dan siap dipakai 100% offline.</p>
+
+      <div class="install-steps">
+        <div class="install-step">
+          <strong>iPhone / iPad (Safari):</strong>
+          <span>Ketuk tombol <b>Share (⎋)</b> → pilih <b>Add to Home Screen</b> → ketuk <b>Add</b>.</span>
+        </div>
+        <div class="install-step">
+          <strong>Android (Chrome):</strong>
+          <span>Ketuk menu <b>⋮</b> → pilih <b>Install app</b> atau <b>Add to Home screen</b>.</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="chip-btn primary-btn" id="install-native-btn" type="button" hidden>Install Sekarang</button>
+        <button class="chip-btn" id="install-close" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
